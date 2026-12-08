@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
 fun LoopsScreen(modifier: Modifier = Modifier) {
     var nText by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = modifier
@@ -64,18 +65,27 @@ fun LoopsScreen(modifier: Modifier = Modifier) {
 
         OutlinedTextField(
             value = nText,
-            onValueChange = { nText = it },
+            onValueChange = {
+                nText = it
+                error = null
+            },
             label = { Text("n (натуральное число)") },
+            isError = error != null,
+            supportingText = {error?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true
         )
         Spacer(Modifier.height(16.dp))
 
         Button(onClick = {
-            val n = nText.toIntOrNull()
-            if (n != null) {
-                result = "S = %.8f".format(calculateSum(n))
+            val message = validateN(nText)
+            error = message
+            result = if (message == null) {
+                "S = %.8f".format(calculateSum(nText.trim().toInt()))
+            } else {
+                ""
             }
+
         }) {
             Text("Вычислить")
         }
